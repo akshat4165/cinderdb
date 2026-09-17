@@ -127,7 +127,8 @@ static void table_lookup(void) {
     for (uint64_t i = 0; i < 2 * N + 2; i++) {
         ikey_build(&l, mk(k, i), make_tag(9, T_PUT));
         cdb_status st = table_get(t, (slice){l.p, l.n}, &type, &val);
-        CHECK(st == (i % 2 == 0 && i < 2 * N ? CDB_OK : CDB_NOTFOUND));
+        if (i % 2 == 0 && i < 2 * N) OK(st);
+        else CHECK(st == CDB_NOTFOUND);
         if (!st) CHECK(val.n == i / 2 % 9 && memcmp(val.p, &(uint64_t){i / 2}, val.n) == 0);
         /* Seek lands on the next even key. */
         iter *it = table_iter(t);

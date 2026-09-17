@@ -32,7 +32,8 @@ static void check_get(cdb *db, const cdb_snapshot *s, const cell *m, int i) {
     void *v;
     size_t n;
     cdb_status st = cdb_get(db, s, k, key_of(i, k), &v, &n);
-    CHECK(st == (m[i].len < 0 ? CDB_NOTFOUND : CDB_OK));
+    if (m[i].len < 0) CHECK(st == CDB_NOTFOUND);
+    else OK(st);
     if (!st) CHECK((int)n == m[i].len && memcmp(v, m[i].v, n) == 0);
     free(v);
 }
